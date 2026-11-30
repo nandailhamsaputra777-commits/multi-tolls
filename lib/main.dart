@@ -1,0 +1,616 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() => runApp(const MultiToolsApp());
+
+class MultiToolsApp extends StatelessWidget {
+  const MultiToolsApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Multi Tools',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF6C63FF)),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// ==================== HOME ====================
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final tools = [
+      _Tool('Kalkulator', Icons.calculate, const Color(0xFF6C63FF), const CalcScreen()),
+      _Tool('BMI', Icons.monitor_weight, const Color(0xFFFF6584), const BmiScreen()),
+      _Tool('Konversi Unit', Icons.swap_horiz, const Color(0xFF4CAF50), const UnitScreen()),
+      _Tool('Stopwatch', Icons.timer, const Color(0xFFFF9800), const StopwatchScreen()),
+      _Tool('QR Generator', Icons.qr_code, const Color(0xFF2196F3), const QrScreen()),
+      _Tool('Password', Icons.lock, const Color(0xFF9C27B0), const PasswordScreen()),
+      _Tool('Catatan', Icons.note, const Color(0xFF009688), const NotesScreen()),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 24, 20, 16),
+                child: Text('Multi Tools 🛠️',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 1.05,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    final t = tools[i];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => Navigator.push(
+                          context, MaterialPageRoute(builder: (_) => t.screen)),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(color: t.color.withOpacity(0.2), blurRadius: 12, offset: const Offset(0, 6)),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                  color: t.color.withOpacity(0.15), shape: BoxShape.circle),
+                              child: Icon(t.icon, size: 30, color: t.color),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  childCount: tools.length,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tool {
+  final String title;
+  final IconData icon;
+  final Color color;
+  final Widget screen;
+  _Tool(this.title, this.icon, this.color, this.screen);
+}
+
+// ==================== CALCULATOR ====================
+class CalcScreen extends StatefulWidget {
+  const CalcScreen({super.key});
+  @override
+  State<CalcScreen> createState() => _CalcScreenState();
+}
+
+class _CalcScreenState extends State<CalcScreen> {
+  String _display = '0';
+  double _num1 = 0;
+  String _op = '';
+  bool _newNum = true;
+
+  void _tap(String v) {
+    setState(() {
+      if (v == 'C') {
+        _display = '0'; _num1 = 0; _op = ''; _newNum = true;
+      } else if (v == '⌫') {
+        _display = _display.length > 1 ? _display.substring(0, _display.length - 1) : '0';
+      } else if (v == '=') {
+        _calc();
+      } else if (['+', '-', '×', '÷'].contains(v)) {
+        _num1 = double.tryParse(_display) ?? 0;
+        _op = v; _newNum = true;
+      } else {
+        if (_newNum) { _display = v == '.' ? '0.' : v; _newNum = false; }
+        else { if (v == '.' && _display.contains('.')) return; _display += v; }
+      }
+    });
+  }
+
+  void _calc() {
+    final n2 = double.tryParse(_display) ?? 0;
+    double r;
+    switch (_op) {
+      case '+': r = _num1 + n2; break;
+      case '-': r = _num1 - n2; break;
+      case '×': r = _num1 * n2; break;
+      case '÷':
+        if (n2 == 0) { _display = 'Error'; _newNum = true; return; }
+        r = _num1 / n2; break;
+      default: return;
+    }
+    _display = r.toString().replaceAll(RegExp(r'\.0$'), '');
+    _op = ''; _newNum = true;
+  }
+
+  Widget _btn(String l, {Color? c, Color? tc}) => Expanded(
+    child: Padding(
+      padding: const EdgeInsets.all(4),
+      child: SizedBox(
+        height: 68,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: c ?? Theme.of(context).cardColor,
+            foregroundColor: tc,
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: () => _tap(l),
+          child: Text(l, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Kalkulator')),
+      body: Column(
+        children: [
+          Expanded(
+            child: Container(
+              alignment: Alignment.bottomRight,
+              padding: const EdgeInsets.all(24),
+              child: FittedBox(child: Text(_display, style: const TextStyle(fontSize: 60, fontWeight: FontWeight.bold))),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(children: [
+              Row(children: [
+                _btn('C', c: Colors.red.shade100, tc: Colors.red),
+                _btn('⌫'),
+                _btn('%', c: Colors.blue.shade100, tc: Colors.blue),
+                _btn('÷', c: Colors.blue.shade100, tc: Colors.blue),
+              ]),
+              Row(children: [
+                _btn('7'), _btn('8'), _btn('9'),
+                _btn('×', c: Colors.blue.shade100, tc: Colors.blue),
+              ]),
+              Row(children: [
+                _btn('4'), _btn('5'), _btn('6'),
+                _btn('-', c: Colors.blue.shade100, tc: Colors.blue),
+              ]),
+              Row(children: [
+                _btn('1'), _btn('2'), _btn('3'),
+                _btn('+', c: Colors.blue.shade100, tc: Colors.blue),
+              ]),
+              Row(children: [
+                _btn('0'), _btn('.'),
+                _btn('=', c: Colors.blue, tc: Colors.white),
+              ]),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================== BMI ====================
+class BmiScreen extends StatefulWidget {
+  const BmiScreen({super.key});
+  @override
+  State<BmiScreen> createState() => _BmiScreenState();
+}
+
+class _BmiScreenState extends State<BmiScreen> {
+  final _h = TextEditingController();
+  final _w = TextEditingController();
+  String _r = '';
+  Color _c = Colors.grey;
+
+  void _hitung() {
+    final h = double.tryParse(_h.text);
+    final w = double.tryParse(_w.text);
+    if (h == null || w == null || h <= 0 || w <= 0) {
+      setState(() { _r = 'Input tidak valid'; _c = Colors.red; });
+      return;
+    }
+    final b = w / ((h / 100) * (h / 100));
+    String cat; Color c;
+    if (b < 18.5) { cat = 'Kurus'; c = Colors.blue; }
+    else if (b < 25) { cat = 'Normal'; c = Colors.green; }
+    else if (b < 30) { cat = 'Gemuk'; c = Colors.orange; }
+    else { cat = 'Obesitas'; c = Colors.red; }
+    setState(() { _r = '${b.toStringAsFixed(1)} - $cat'; _c = c; });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('BMI')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          TextField(controller: _h, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Tinggi (cm)', border: OutlineInputBorder())),
+          const SizedBox(height: 16),
+          TextField(controller: _w, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Berat (kg)', border: OutlineInputBorder())),
+          const SizedBox(height: 24),
+          SizedBox(width: double.infinity, height: 50,
+            child: ElevatedButton(onPressed: _hitung, child: const Text('Hitung'))),
+          const SizedBox(height: 30),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: _c.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _c, width: 2),
+            ),
+            child: Text(_r.isEmpty ? '-' : _r,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: _c)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ==================== UNIT ====================
+class UnitScreen extends StatefulWidget {
+  const UnitScreen({super.key});
+  @override
+  State<UnitScreen> createState() => _UnitScreenState();
+}
+
+class _UnitScreenState extends State<UnitScreen> {
+  final _ctrl = TextEditingController();
+  String _cat = 'Panjang';
+  String _from = 'Meter';
+  String _to = 'Kilometer';
+  String _r = '';
+
+  final Map<String, Map<String, double>> _u = {
+    'Panjang': {'Meter': 1, 'Kilometer': 1000, 'Centimeter': 0.01, 'Milimeter': 0.001},
+    'Berat': {'Kilogram': 1, 'Gram': 0.001, 'Ton': 1000, 'Pon': 0.453592},
+    'Suhu': {'Celsius': 1, 'Fahrenheit': 1, 'Kelvin': 1},
+  };
+
+  void _conv() {
+    final v = double.tryParse(_ctrl.text);
+    if (v == null) { setState(() => _r = '-'); return; }
+    double res;
+    if (_cat == 'Suhu') {
+      if (_from == 'Celsius' && _to == 'Fahrenheit') res = v * 9 / 5 + 32;
+      else if (_from == 'Celsius' && _to == 'Kelvin') res = v + 273.15;
+      else if (_from == 'Fahrenheit' && _to == 'Celsius') res = (v - 32) * 5 / 9;
+      else if (_from == 'Fahrenheit' && _to == 'Kelvin') res = (v - 32) * 5 / 9 + 273.15;
+      else if (_from == 'Kelvin' && _to == 'Celsius') res = v - 273.15;
+      else if (_from == 'Kelvin' && _to == 'Fahrenheit') res = (v - 273.15) * 9 / 5 + 32;
+      else res = v;
+    } else {
+      res = v * _u[_cat]![_from]! / _u[_cat]![_to]!;
+    }
+    setState(() => _r = res.toStringAsFixed(4));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final units = _u[_cat]!.keys.toList();
+    if (!units.contains(_from)) _from = units.first;
+    if (!units.contains(_to)) _to = units.length > 1 ? units[1] : units.first;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Konversi Unit')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          DropdownButtonFormField<String>(
+            value: _cat,
+            decoration: const InputDecoration(labelText: 'Kategori', border: OutlineInputBorder()),
+            items: _u.keys.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            onChanged: (v) => setState(() { _cat = v!; _r = ''; }),
+          ),
+          const SizedBox(height: 16),
+          TextField(controller: _ctrl, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Nilai', border: OutlineInputBorder()),
+            onChanged: (_) => _conv()),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: DropdownButtonFormField<String>(
+              value: _from,
+              decoration: const InputDecoration(labelText: 'Dari', border: OutlineInputBorder()),
+              items: units.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: (v) => setState(() { _from = v!; _conv(); }),
+            )),
+            const SizedBox(width: 10),
+            Expanded(child: DropdownButtonFormField<String>(
+              value: _to,
+              decoration: const InputDecoration(labelText: 'Ke', border: OutlineInputBorder()),
+              items: units.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: (v) => setState(() { _to = v!; _conv(); }),
+            )),
+          ]),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+            child: Text(_r.isEmpty ? '-' : _r,
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.blue)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ==================== STOPWATCH ====================
+class StopwatchScreen extends StatefulWidget {
+  const StopwatchScreen({super.key});
+  @override
+  State<StopwatchScreen> createState() => _StopwatchScreenState();
+}
+
+class _StopwatchScreenState extends State<StopwatchScreen> {
+  final Stopwatch _sw = Stopwatch();
+  Timer? _t;
+
+  void _toggle() {
+    if (_sw.isRunning) { _sw.stop(); _t?.cancel(); }
+    else { _sw.start(); _t = Timer.periodic(const Duration(milliseconds: 50), (_) => setState(() {})); }
+    setState(() {});
+  }
+
+  void _reset() { _sw.reset(); _sw.stop(); _t?.cancel(); setState(() {}); }
+
+  String _fmt(int ms) {
+    final m = (ms ~/ 60000).toString().padLeft(2, '0');
+    final s = ((ms % 60000) ~/ 1000).toString().padLeft(2, '0');
+    final c = ((ms % 1000) ~/ 10).toString().padLeft(2, '0');
+    return '$m:$s.$c';
+  }
+
+  @override
+  void dispose() { _t?.cancel(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Stopwatch')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(40),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.orange.withOpacity(0.1),
+                border: Border.all(color: Colors.orange, width: 3),
+              ),
+              child: Text(_fmt(_sw.elapsedMilliseconds),
+                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 40),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+                  backgroundColor: _sw.isRunning ? Colors.red : Colors.green,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _toggle,
+                icon: Icon(_sw.isRunning ? Icons.pause : Icons.play_arrow),
+                label: Text(_sw.isRunning ? 'Stop' : 'Mulai'),
+              ),
+              const SizedBox(width: 16),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16)),
+                onPressed: _reset,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reset'),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== QR ====================
+class QrScreen extends StatefulWidget {
+  const QrScreen({super.key});
+  @override
+  State<QrScreen> createState() => _QrScreenState();
+}
+
+class _QrScreenState extends State<QrScreen> {
+  final _c = TextEditingController();
+  String _d = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('QR Generator')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          TextField(controller: _c,
+            decoration: const InputDecoration(labelText: 'Teks / URL', border: OutlineInputBorder()),
+            onChanged: (v) => setState(() => _d = v)),
+          const SizedBox(height: 30),
+          if (_d.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              color: Colors.white,
+              child: QrImageView(data: _d, version: QrVersions.auto, size: 250),
+            )
+          else
+            Container(
+              width: 250, height: 250,
+              color: Colors.grey.shade200,
+              child: const Icon(Icons.qr_code, size: 80, color: Colors.grey),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ==================== PASSWORD ====================
+class PasswordScreen extends StatefulWidget {
+  const PasswordScreen({super.key});
+  @override
+  State<PasswordScreen> createState() => _PasswordScreenState();
+}
+
+class _PasswordScreenState extends State<PasswordScreen> {
+  String _p = '';
+  double _len = 16;
+  bool _up = true, _low = true, _num = true, _sym = true;
+
+  void _gen() {
+    String c = '';
+    if (_up) c += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (_low) c += 'abcdefghijklmnopqrstuvwxyz';
+    if (_num) c += '0123456789';
+    if (_sym) c += '!@#\$%^&*()_+-=[]{}|;:,.<>?';
+    if (c.isEmpty) { setState(() => _p = 'Pilih minimal 1 opsi'); return; }
+    final r = Random.secure();
+    setState(() => _p = List.generate(_len.toInt(), (_) => c[r.nextInt(c.length)]).join());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Password Generator')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: Colors.purple.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+            child: SelectableText(_p.isEmpty ? 'Klik Generate' : _p,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+              textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 20),
+          Row(children: [
+            Text('Panjang: ${_len.toInt()}'),
+            Expanded(child: Slider(value: _len, min: 6, max: 32, divisions: 26, onChanged: (v) => setState(() => _len = v))),
+          ]),
+          CheckboxListTile(title: const Text('Huruf Besar'), value: _up, onChanged: (v) => setState(() => _up = v!)),
+          CheckboxListTile(title: const Text('Huruf Kecil'), value: _low, onChanged: (v) => setState(() => _low = v!)),
+          CheckboxListTile(title: const Text('Angka'), value: _num, onChanged: (v) => setState(() => _num = v!)),
+          CheckboxListTile(title: const Text('Simbol'), value: _sym, onChanged: (v) => setState(() => _sym = v!)),
+          const SizedBox(height: 16),
+          SizedBox(width: double.infinity, height: 50,
+            child: ElevatedButton(onPressed: _gen, child: const Text('Generate'))),
+        ]),
+      ),
+    );
+  }
+}
+
+// ==================== NOTES ====================
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({super.key});
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  List<Map<String, String>> _notes = [];
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString('notes');
+    if (raw != null) {
+      final l = jsonDecode(raw) as List;
+      setState(() => _notes = l.map((e) => Map<String, String>.from(e)).toList());
+    }
+  }
+
+  Future<void> _save() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('notes', jsonEncode(_notes));
+  }
+
+  void _add() async {
+    final tc = TextEditingController();
+    final cc = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Catatan Baru'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: tc, decoration: const InputDecoration(labelText: 'Judul')),
+          const SizedBox(height: 10),
+          TextField(controller: cc, decoration: const InputDecoration(labelText: 'Isi'), maxLines: 3),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    if (ok == true && tc.text.isNotEmpty) {
+      setState(() => _notes.add({'title': tc.text, 'content': cc.text}));
+      await _save();
+    }
+  }
+
+  void _del(int i) async { setState(() => _notes.removeAt(i)); await _save(); }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Catatan')),
+      body: _notes.isEmpty
+          ? const Center(child: Text('Belum ada catatan'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _notes.length,
+              itemBuilder: (_, i) => Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: const Icon(Icons.note, color: Colors.teal),
+                  title: Text(_notes[i]['title']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(_notes[i]['content']!),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => _del(i),
+                  ),
+                ),
+              ),
+            ),
+      floatingActionButton: FloatingActionButton(onPressed: _add, child: const Icon(Icons.add)),
+    );
+  }
+}
