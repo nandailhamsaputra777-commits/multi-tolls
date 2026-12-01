@@ -33,8 +33,10 @@ class HomeScreen extends StatelessWidget {
       _Tool('QR Generator', Icons.qr_code, const Color(0xFF2196F3), const QrScreen()),
       _Tool('Password', Icons.lock, const Color(0xFF9C27B0), const PasswordScreen()),
       _Tool('Catatan', Icons.note, const Color(0xFF009688), const NotesScreen()),
-      // Tambahan Fitur Baru: Game Tebak Angka
+      // Tambahan Fitur Game
       _Tool('Tebak Angka', Icons.videogame_asset, const Color(0xFFE91E63), const GuessGameScreen()),
+      _Tool('Simon Says', Icons.color_lens, const Color(0xFFFFC107), const SimonSaysScreen()),
+      _Tool('Tebak Bom', Icons.dangerous, const Color(0xFF607D8B), const TebakBomScreen()),
     ];
 
     return Scaffold(
@@ -701,6 +703,248 @@ class _GuessGameScreenState extends State<GuessGameScreen> {
               icon: const Icon(Icons.refresh),
               label: const Text('Main Lagi'),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== GAME SIMON SAYS ====================
+class SimonSaysScreen extends StatefulWidget {
+  const SimonSaysScreen({super.key});
+  @override
+  State<SimonSaysScreen> createState() => _SimonSaysScreenState();
+}
+
+class _SimonSaysScreenState extends State<SimonSaysScreen> {
+  List<int> _sequence = [];
+  List<int> _userSequence = [];
+  int _activeColor = -1;
+  bool _isPlaying = false;
+  bool _isGameOver = false;
+  int _level = 0;
+
+  final List<Color> _colors = [
+    Colors.red, Colors.green, Colors.blue, Colors.yellow
+  ];
+
+  void _startGame() {
+    setState(() {
+      _sequence.clear();
+      _userSequence.clear();
+      _isGameOver = false;
+      _level = 1;
+      _isPlaying = true;
+    });
+    _nextSequence();
+  }
+
+  void _nextSequence() {
+    _sequence.add(Random().nextInt(4));
+    _playSequence();
+  }
+
+  Future<void> _playSequence() async {
+    setState(() => _userSequence.clear());
+    for (int i = 0; i < _sequence.length; i++) {
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (mounted) setState(() => _activeColor = _sequence[i]);
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (mounted) setState(() => _activeColor = -1);
+    }
+    setState(() => _isPlaying = false);
+  }
+
+  void _handleTap(int index) {
+    if (_isPlaying || _isGameOver) return;
+    
+    setState(() {
+      _activeColor = index;
+      _userSequence.add(index);
+    });
+    
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) setState(() => _activeColor = -1);
+    });
+
+    final currentIndex = _userSequence.length - 1;
+    if (_userSequence[currentIndex] != _sequence[currentIndex]) {
+      setState(() {
+        _isGameOver = true;
+        _isPlaying = false;
+      });
+      return;
+    }
+
+    if (_userSequence.length == _sequence.length) {
+      setState(() {
+        _level++;
+        _isPlaying = true;
+      });
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (mounted) _nextSequence();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Simon Says')),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(_isGameOver ? 'GAME OVER' : 'Level: $_level', 
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, 
+              color: _isGameOver ? Colors.red : Colors.black)),
+          const SizedBox(height: 20),
+          if (_isGameOver || _level == 0) ...[
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+                backgroundColor: Colors.blue, foregroundColor: Colors.white,
+              ),
+              onPressed: _startGame,
+              child: Text(_level == 0 ? 'MULAI' : 'MAIN LAGI', style: const TextStyle(fontSize: 20)),
+            ),
+          ] else ...[
+            Text(_isPlaying ? 'Tunggu...' : 'Giliranmu!', 
+              style: const TextStyle(fontSize: 18, color: Colors.grey)),
+          ],
+          const SizedBox(height: 40),
+          SizedBox(
+            width: 300, height: 300,
+            child: GridView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10,
+              ),
+              itemCount: 4,
+              itemBuilder: (context, i) {
+                final isActive = _activeColor == i;
+                return GestureDetector(
+                  onTap: () => _handleTap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 100),
+                    decoration: BoxDecoration(
+                      color: isActive ? _colors[i] : _colors[i].withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: isActive ? [
+                        BoxShadow(color: _colors[i], blurRadius: 20, spreadRadius: 5)
+                      ] : [],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================== GAME TEBAK BOM ====================
+class TebakBomScreen extends StatefulWidget {
+  const TebakBomScreen({super.key});
+  @override
+  State<TebakBomScreen> createState() => _TebakBomScreenState();
+}
+
+class _TebakBomScreenState extends State<TebakBomScreen> {
+  List<bool> _boxes = [];
+  List<bool> _opened = [];
+  bool _gameOver = false;
+  int _score = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _initGame();
+  }
+
+  void _initGame() {
+    _boxes = List.generate(9, (_) => false);
+    _opened = List.generate(9, (_) => false);
+    
+    // Taruh 2 bom secara acak
+    List<int> indices = List.generate(9, (i) => i)..shuffle();
+    _boxes[indices[0]] = true;
+    _boxes[indices[1]] = true;
+    
+    _gameOver = false;
+    _score = 0;
+  }
+
+  void _tapBox(int i) {
+    if (_opened[i] || _gameOver) return;
+
+    setState(() {
+      _opened[i] = true;
+      if (_boxes[i]) {
+        _gameOver = true;
+      } else {
+        _score += 10;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tebak Bom')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text(_gameOver ? 'BOOM! Kamu Kena Bom 💣' : 'Skor: $_score',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, 
+                color: _gameOver ? Colors.red : Colors.green)),
+            const SizedBox(height: 20),
+            Expanded(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10,
+                ),
+                itemCount: 9,
+                itemBuilder: (context, i) {
+                  bool isOpened = _opened[i];
+                  bool isBomb = _boxes[i];
+                  
+                  Widget icon = const SizedBox();
+                  Color bgColor = Colors.grey.shade300;
+                  
+                  if (isOpened) {
+                    if (isBomb) {
+                      icon = const Icon(Icons.dangerous, color: Colors.red, size: 50);
+                      bgColor = Colors.red.shade100;
+                    } else {
+                      icon = const Icon(Icons.diamond, color: Colors.blue, size: 50);
+                      bgColor = Colors.blue.shade100;
+                    }
+                  }
+                  
+                  return GestureDetector(
+                    onTap: () => _tapBox(i),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: bgColor,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: Colors.grey.shade400),
+                      ),
+                      child: Center(child: icon),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            if (_gameOver)
+              ElevatedButton(
+                onPressed: () => setState(() => _initGame()),
+                child: const Text('Main Lagi'),
+              ),
           ],
         ),
       ),
