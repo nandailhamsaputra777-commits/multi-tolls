@@ -33,6 +33,8 @@ class HomeScreen extends StatelessWidget {
       _Tool('QR Generator', Icons.qr_code, const Color(0xFF2196F3), const QrScreen()),
       _Tool('Password', Icons.lock, const Color(0xFF9C27B0), const PasswordScreen()),
       _Tool('Catatan', Icons.note, const Color(0xFF009688), const NotesScreen()),
+      // Tambahan Fitur Baru: Game Tebak Angka
+      _Tool('Tebak Angka', Icons.videogame_asset, const Color(0xFFE91E63), const GuessGameScreen()),
     ];
 
     return Scaffold(
@@ -611,6 +613,97 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
       floatingActionButton: FloatingActionButton(onPressed: _add, child: const Icon(Icons.add)),
+    );
+  }
+}
+
+// ==================== GAME TEBAK ANGKA ====================
+class GuessGameScreen extends StatefulWidget {
+  const GuessGameScreen({super.key});
+  @override
+  State<GuessGameScreen> createState() => _GuessGameScreenState();
+}
+
+class _GuessGameScreenState extends State<GuessGameScreen> {
+  int _target = Random().nextInt(100) + 1;
+  final _ctrl = TextEditingController();
+  String _msg = 'Tebak angka 1 - 100';
+  Color _color = Colors.black;
+  int _attempts = 0;
+  bool _isWin = false;
+
+  void _check() {
+    final guess = int.tryParse(_ctrl.text);
+    if (guess == null) return;
+    setState(() {
+      _attempts++;
+      if (guess == _target) {
+        _msg = 'BENAR! Angkanya $_target.\nKamu menebak $_attempts kali.';
+        _color = Colors.green;
+        _isWin = true;
+      } else if (guess < _target) {
+        _msg = 'Terlalu KECIL! (Tebakan ke-$_attempts)';
+        _color = Colors.orange;
+      } else {
+        _msg = 'Terlalu BESAR! (Tebakan ke-$_attempts)';
+        _color = Colors.red;
+      }
+      _ctrl.clear();
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _target = Random().nextInt(100) + 1;
+      _msg = 'Tebak angka 1 - 100';
+      _color = Colors.black;
+      _attempts = 0;
+      _isWin = false;
+      _ctrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tebak Angka')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(_isWin ? Icons.emoji_events : Icons.help_outline, 
+                 size: 80, color: _isWin ? Colors.amber : Colors.grey),
+            const SizedBox(height: 20),
+            Text(_msg, textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _color)),
+            const SizedBox(height: 30),
+            if (!_isWin) ...[
+              TextField(
+                controller: _ctrl,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                decoration: const InputDecoration(
+                  labelText: 'Masukkan angka',
+                  border: OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => _check(),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity, height: 50,
+                child: ElevatedButton(onPressed: _check, child: const Text('TEBAK')),
+              ),
+            ],
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: _reset,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Main Lagi'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
