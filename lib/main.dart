@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,10 +34,12 @@ class HomeScreen extends StatelessWidget {
       _Tool('QR Generator', Icons.qr_code, const Color(0xFF2196F3), const QrScreen()),
       _Tool('Password', Icons.lock, const Color(0xFF9C27B0), const PasswordScreen()),
       _Tool('Catatan', Icons.note, const Color(0xFF009688), const NotesScreen()),
-      // Tambahan Fitur Game
+      // Tambahan Fitur Game & Musik
       _Tool('Tebak Angka', Icons.videogame_asset, const Color(0xFFE91E63), const GuessGameScreen()),
       _Tool('Simon Says', Icons.color_lens, const Color(0xFFFFC107), const SimonSaysScreen()),
       _Tool('Tebak Bom', Icons.dangerous, const Color(0xFF607D8B), const TebakBomScreen()),
+      _Tool('Memory', Icons.extension, const Color(0xFF00BCD4), const MemoryGameScreen()),
+      _Tool('Piano Mini', Icons.piano, const Color(0xFF795548), const PianoScreen()),
     ];
 
     return Scaffold(
@@ -868,7 +871,6 @@ class _TebakBomScreenState extends State<TebakBomScreen> {
     _boxes = List.generate(9, (_) => false);
     _opened = List.generate(9, (_) => false);
     
-    // Taruh 2 bom secara acak
     List<int> indices = List.generate(9, (i) => i)..shuffle();
     _boxes[indices[0]] = true;
     _boxes[indices[1]] = true;
@@ -945,6 +947,210 @@ class _TebakBomScreenState extends State<TebakBomScreen> {
                 onPressed: () => setState(() => _initGame()),
                 child: const Text('Main Lagi'),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== GAME MEMORY ====================
+class MemoryGameScreen extends StatefulWidget {
+  const MemoryGameScreen({super.key});
+  @override
+  State<MemoryGameScreen> createState() => _MemoryGameScreenState();
+}
+
+class _MemoryGameScreenState extends State<MemoryGameScreen> {
+  final List<IconData> _icons = [
+    Icons.pets, Icons.star, Icons.favorite, Icons.sports_esports, Icons.icecream, Icons.music_note
+  ];
+  
+  late List<IconData> _cards;
+  late List<bool> _revealed;
+  int _firstCard = -1;
+  int _secondCard = -1;
+  int _matched = 0;
+  int _moves = 0;
+  bool _isChecking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initGame();
+  }
+
+  void _initGame() {
+    _cards = [..._icons, ..._icons]..shuffle();
+    _revealed = List.generate(12, (_) => false);
+    _firstCard = -1;
+    _secondCard = -1;
+    _matched = 0;
+    _moves = 0;
+    _isChecking = false;
+  }
+
+  void _handleTap(int i) {
+    if (_revealed[i] || _isChecking) return;
+
+    setState(() {
+      _revealed[i] = true;
+      if (_firstCard == -1) {
+        _firstCard = i;
+      } else {
+        _secondCard = i;
+        _moves++;
+        _checkMatch();
+      }
+    });
+  }
+
+  void _checkMatch() {
+    if (_cards[_firstCard] == _cards[_secondCard]) {
+      setState(() {
+        _matched++;
+        _firstCard = -1;
+        _secondCard = -1;
+      });
+    } else {
+      _isChecking = true;
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (mounted) {
+          setState(() {
+            _revealed[_firstCard] = false;
+            _revealed[_secondCard] = false;
+            _firstCard = -1;
+            _secondCard = -1;
+            _isChecking = false;
+          });
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bool isWin = _matched == 6;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Memory Game')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Gerakan: $_moves', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                if (isWin) 
+                  const Text('MENANG! 🎉', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10,
+                ),
+                itemCount: 12,
+                itemBuilder: (context, i) {
+                  return GestureDetector(
+                    onTap: () => _handleTap(i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      decoration: BoxDecoration(
+                        color: _revealed[i] ? Colors.white : const Color(0xFF6C63FF),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 5, offset: const Offset(0, 3),
+                          )
+                        ],
+                      ),
+                      child: Center(
+                        child: _revealed[i] 
+                          ? Icon(_cards[i], size: 40, color: const Color(0xFF6C63FF))
+                          : const Icon(Icons.question_mark, color: Colors.white, size: 40),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (isWin)
+              ElevatedButton(
+                onPressed: _initGame,
+                child: const Text('Main Lagi'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== ALAT MUSIK MINI ====================
+class PianoScreen extends StatefulWidget {
+  const PianoScreen({super.key});
+  @override
+  State<PianoScreen> createState() => _PianoScreenState();
+}
+
+class _PianoScreenState extends State<PianoScreen> {
+  final List<int> _notes = [261, 293, 329, 349, 392, 440, 493, 523]; // Frekuensi nada Do, Re, Mi, Fa, Sol, La, Si, Do'
+  final List<String> _labels = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'];
+
+  void _playSound(int frequency) async {
+    // Karena kita tidak menggunakan plugin audio eksternal, kita memakai haptic feedback
+    // sebagai simulasi (atau bisa ditambahkan plugin audioplayers nanti)
+    HapticFeedback.mediumImpact();
+    
+    // Efek visual saat tombol ditekan
+    // Di sini kita bisa menambahkan animasi, tapi untuk sekarang cukup getaran.
+    
+    // CATATAN: Untuk benar-benar mengeluarkan suara nada, kita butuh plugin audioplayers.
+    // Jika kamu mau suara asli, kita harus menambahkan dependency di pubspec.yaml.
+    // Untuk sekarang, ini berfungsi sebagai simulasi tombol piano.
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Piano Mini')),
+      body: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Ketuk tuts di bawah (Mode Getar)', 
+              style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 20),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _notes.length,
+                itemBuilder: (context, i) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: SizedBox(
+                      height: 60,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: i % 2 == 0 ? Colors.white : Colors.black87,
+                          foregroundColor: i % 2 == 0 ? Colors.black : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: BorderSide(color: Colors.grey.shade400),
+                          ),
+                        ),
+                        onPressed: () => _playSound(_notes[i]),
+                        child: Text(_labels[i], style: const TextStyle(fontSize: 20)),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
