@@ -15,15 +15,207 @@ class MultiToolsApp extends StatelessWidget {
     return MaterialApp(
       title: 'Multi Tools',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF6C63FF)),
-      home: const HomeScreen(),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: const Color(0xFF6C63FF),
+        scaffoldBackgroundColor: const Color(0xFFF5F6FA), // Background abu-abu terang
+      ),
+      home: const MainNavigation(),
     );
   }
 }
 
-// ==================== HOME ====================
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+// ==================== NAVIGASI UTAMA (BOTTOM NAV) ====================
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    const DashboardScreen(),
+    const ToolsScreen(),
+    const GamesScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (int index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.build_outlined), selectedIcon: Icon(Icons.build), label: 'Tools'),
+          NavigationDestination(icon: Icon(Icons.sports_esports_outlined), selectedIcon: Icon(Icons.sports_esports), label: 'Games'),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================== DASHBOARD (HOME) ====================
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Halo, Selamat Datang! 👋',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                'Selamat datang di aplikasi Multi Tools.',
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+              const SizedBox(height: 30),
+
+              // Kartu Developer
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF6C63FF), Color(0xFF9C27B0)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6C63FF).withOpacity(0.3),
+                      blurRadius: 15,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.code, color: Colors.white, size: 30),
+                        SizedBox(width: 10),
+                        Text(
+                          'Powered by',
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'NANDA',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Flutter Developer',
+                      style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 30),
+
+              // Shortcut Cepat
+              const Text(
+                'Akses Cepat',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 15),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildQuickAccess(
+                      context,
+                      'Kalkulator',
+                      Icons.calculate,
+                      Colors.blue,
+                      const CalcScreen(),
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: _buildQuickAccess(
+                      context,
+                      'Tebak Angka',
+                      Icons.videogame_asset,
+                      Colors.pink,
+                      const GuessGameScreen(),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickAccess(BuildContext context, String title, IconData icon, Color color, Widget screen) {
+    return GestureDetector(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => screen)),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== MENU TOOLS ====================
+class ToolsScreen extends StatelessWidget {
+  const ToolsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final tools = [
@@ -34,71 +226,127 @@ class HomeScreen extends StatelessWidget {
       _Tool('QR Generator', Icons.qr_code, const Color(0xFF2196F3), const QrScreen()),
       _Tool('Password', Icons.lock, const Color(0xFF9C27B0), const PasswordScreen()),
       _Tool('Catatan', Icons.note, const Color(0xFF009688), const NotesScreen()),
-      // Tambahan Fitur Game & Musik
-      _Tool('Tebak Angka', Icons.videogame_asset, const Color(0xFFE91E63), const GuessGameScreen()),
-      _Tool('Simon Says', Icons.color_lens, const Color(0xFFFFC107), const SimonSaysScreen()),
-      _Tool('Tebak Bom', Icons.dangerous, const Color(0xFF607D8B), const TebakBomScreen()),
-      _Tool('Memory', Icons.extension, const Color(0xFF00BCD4), const MemoryGameScreen()),
       _Tool('Piano Mini', Icons.piano, const Color(0xFF795548), const PianoScreen()),
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 24, 20, 16),
-                child: Text('Multi Tools 🛠️',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.all(16),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.05,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, i) {
-                    final t = tools[i];
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => Navigator.push(
-                          context, MaterialPageRoute(builder: (_) => t.screen)),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(color: t.color.withOpacity(0.2), blurRadius: 12, offset: const Offset(0, 6)),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                  color: t.color.withOpacity(0.15), shape: BoxShape.circle),
-                              child: Icon(t.icon, size: 30, color: t.color),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                  childCount: tools.length,
-                ),
-              ),
-            ),
-          ],
+      appBar: AppBar(
+        title: const Text('Menu Tools'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 14,
+          mainAxisSpacing: 14,
+          childAspectRatio: 1.05,
         ),
+        itemCount: tools.length,
+        itemBuilder: (context, i) {
+          final t = tools[i];
+          return InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => t.screen)),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: t.color.withOpacity(0.15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: t.color.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(t.icon, size: 30, color: t.color),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ==================== MENU GAMES ====================
+class GamesScreen extends StatelessWidget {
+  const GamesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final games = [
+      _Tool('Tebak Angka', Icons.videogame_asset, const Color(0xFFE91E63), const GuessGameScreen()),
+      _Tool('Simon Says', Icons.color_lens, const Color(0xFFFFC107), const SimonSaysScreen()),
+      _Tool('Tebak Bom', Icons.dangerous, const Color(0xFF607D8B), const TebakBomScreen()),
+      _Tool('Memory', Icons.extension, const Color(0xFF00BCD4), const MemoryGameScreen()),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Menu Games'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 14,
+          mainAxisSpacing: 14,
+          childAspectRatio: 1.05,
+        ),
+        itemCount: games.length,
+        itemBuilder: (context, i) {
+          final g = games[i];
+          return InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => g.screen)),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: g.color.withOpacity(0.15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: g.color.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(g.icon, size: 30, color: g.color),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(g.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -112,7 +360,8 @@ class _Tool {
   _Tool(this.title, this.icon, this.color, this.screen);
 }
 
-// ==================== CALCULATOR ====================
+// ==================== SEMUA FITUR ====================
+
 class CalcScreen extends StatefulWidget {
   const CalcScreen({super.key});
   @override
@@ -224,7 +473,6 @@ class _CalcScreenState extends State<CalcScreen> {
   }
 }
 
-// ==================== BMI ====================
 class BmiScreen extends StatefulWidget {
   const BmiScreen({super.key});
   @override
@@ -285,7 +533,6 @@ class _BmiScreenState extends State<BmiScreen> {
   }
 }
 
-// ==================== UNIT ====================
 class UnitScreen extends StatefulWidget {
   const UnitScreen({super.key});
   @override
@@ -372,7 +619,6 @@ class _UnitScreenState extends State<UnitScreen> {
   }
 }
 
-// ==================== STOPWATCH ====================
 class StopwatchScreen extends StatefulWidget {
   const StopwatchScreen({super.key});
   @override
@@ -446,7 +692,6 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
   }
 }
 
-// ==================== QR ====================
 class QrScreen extends StatefulWidget {
   const QrScreen({super.key});
   @override
@@ -486,7 +731,6 @@ class _QrScreenState extends State<QrScreen> {
   }
 }
 
-// ==================== PASSWORD ====================
 class PasswordScreen extends StatefulWidget {
   const PasswordScreen({super.key});
   @override
@@ -542,7 +786,6 @@ class _PasswordScreenState extends State<PasswordScreen> {
   }
 }
 
-// ==================== NOTES ====================
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
   @override
@@ -622,7 +865,6 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 }
 
-// ==================== GAME TEBAK ANGKA ====================
 class GuessGameScreen extends StatefulWidget {
   const GuessGameScreen({super.key});
   @override
@@ -713,7 +955,6 @@ class _GuessGameScreenState extends State<GuessGameScreen> {
   }
 }
 
-// ==================== GAME SIMON SAYS ====================
 class SimonSaysScreen extends StatefulWidget {
   const SimonSaysScreen({super.key});
   @override
@@ -848,7 +1089,6 @@ class _SimonSaysScreenState extends State<SimonSaysScreen> {
   }
 }
 
-// ==================== GAME TEBAK BOM ====================
 class TebakBomScreen extends StatefulWidget {
   const TebakBomScreen({super.key});
   @override
@@ -954,7 +1194,6 @@ class _TebakBomScreenState extends State<TebakBomScreen> {
   }
 }
 
-// ==================== GAME MEMORY ====================
 class MemoryGameScreen extends StatefulWidget {
   const MemoryGameScreen({super.key});
   @override
@@ -1090,7 +1329,6 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
   }
 }
 
-// ==================== ALAT MUSIK MINI ====================
 class PianoScreen extends StatefulWidget {
   const PianoScreen({super.key});
   @override
@@ -1098,20 +1336,11 @@ class PianoScreen extends StatefulWidget {
 }
 
 class _PianoScreenState extends State<PianoScreen> {
-  final List<int> _notes = [261, 293, 329, 349, 392, 440, 493, 523]; // Frekuensi nada Do, Re, Mi, Fa, Sol, La, Si, Do'
+  final List<int> _notes = [261, 293, 329, 349, 392, 440, 493, 523];
   final List<String> _labels = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'];
 
   void _playSound(int frequency) async {
-    // Karena kita tidak menggunakan plugin audio eksternal, kita memakai haptic feedback
-    // sebagai simulasi (atau bisa ditambahkan plugin audioplayers nanti)
     HapticFeedback.mediumImpact();
-    
-    // Efek visual saat tombol ditekan
-    // Di sini kita bisa menambahkan animasi, tapi untuk sekarang cukup getaran.
-    
-    // CATATAN: Untuk benar-benar mengeluarkan suara nada, kita butuh plugin audioplayers.
-    // Jika kamu mau suara asli, kita harus menambahkan dependency di pubspec.yaml.
-    // Untuk sekarang, ini berfungsi sebagai simulasi tombol piano.
   }
 
   @override
