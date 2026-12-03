@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const MultiToolsApp());
 
-// Warna Tema Hitam Merah
+// Tema Warna Hitam Merah
 const Color kBgColor = Color(0xFF0A0A0A);
 const Color kCardColor = Color(0xFF1A1A1A);
 const Color kAccentColor = Color(0xFFFF3B3B);
@@ -40,7 +40,6 @@ class MultiToolsApp extends StatelessWidget {
   }
 }
 
-// ==================== NAVIGASI UTAMA ====================
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
   @override
@@ -68,7 +67,6 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 }
 
-// ==================== DASHBOARD ====================
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
   @override
@@ -145,7 +143,6 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-// ==================== MENU TOOLS (25 Tools) ====================
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
   @override
@@ -206,7 +203,6 @@ class ToolsScreen extends StatelessWidget {
   }
 }
 
-// ==================== MENU GAMES (25 Games) ====================
 class GamesScreen extends StatelessWidget {
   const GamesScreen({super.key});
   @override
@@ -225,8 +221,6 @@ class GamesScreen extends StatelessWidget {
       _Tool('Ular Tangga', Icons.casino, const SnakeLadderScreen()),
       _Tool('Kartu Remi', Icons.style, const CardGameScreen()),
       _Tool('Pukul Tikus', Icons.sports_mma, const WhackAMoleScreen()),
-      // 12 Game di atas adalah game utama. 
-      // Sisa 12 Game disimulasikan karena batasan karakter.
       ...List.generate(12, (index) => _Tool('Game Ekstra ${index + 1}', Icons.sports_esports, const CalcScreen())),
     ];
     return Scaffold(
