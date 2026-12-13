@@ -207,6 +207,18 @@ class GamesScreen extends StatelessWidget {
       _Tool('Ular Tangga', Icons.casino, const SnakeLadderScreen()),
       _Tool('Kartu Remi', Icons.style, const CardGameScreen()),
       _Tool('Pukul Tikus', Icons.sports_mma, const WhackAMoleScreen()),
+      _Tool('Tebak Gambar', Icons.image, const PlaceholderScreen()),
+      _Tool('Tebak Nada', Icons.music_note, const PlaceholderScreen()),
+      _Tool('Puzzle Geser', Icons.extension, const PlaceholderScreen()),
+      _Tool('Labirin', Icons.map, const PlaceholderScreen()),
+      _Tool('Flappy Bird', Icons.flight, const PlaceholderScreen()),
+      _Tool('Tebak Kata', Icons.text_fields, const PlaceholderScreen()),
+      _Tool('Catur Mini', Icons.grid_on, const PlaceholderScreen()),
+      _Tool('Biliar', Icons.sports_baseball, const PlaceholderScreen()),
+      _Tool('Tenis Meja', Icons.sports_tennis, const PlaceholderScreen()),
+      _Tool('Tebak Arah', Icons.explore, const PlaceholderScreen()),
+      _Tool('Lampu Lintas', Icons.traffic, const PlaceholderScreen()),
+      _Tool('Susun Balok', Icons.view_module, const PlaceholderScreen()),                                               
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Menu Games')),
