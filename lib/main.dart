@@ -691,3 +691,31 @@ class _WhackAMoleScreenState extends State<WhackAMoleScreen> {
     return Scaffold(appBar: AppBar(title: const Text('Pukul Tikus')), body: Padding(padding: const EdgeInsets.all(20), child: Column(children: [Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Skor: $_score', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kTextColor)), Text('Waktu: $_timeLeft s', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _timeLeft <= 5 ? Colors.red : kSubTextColor))]), const SizedBox(height: 30), Expanded(child: GridView.builder(physics: const NeverScrollableScrollPhysics(), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10), itemCount: 9, itemBuilder: (context, i) { return GestureDetector(onTap: () => _whack(i), child: Container(decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.grey.shade800, width: 3)), child: Center(child: _moles[i] ? const Text('🐭', style: TextStyle(fontSize: 50)) : const SizedBox()))); })), const SizedBox(height: 20), if (!_isPlaying && !_isGameOver) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _startGame, child: const Text('MULAI')), if (_isGameOver) Column(children: [Text('SKOR AKHIR: $_score', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: kTextColor)), const SizedBox(height: 10), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _startGame, child: const Text('MAIN LAGI'))])])));
   }
 }
+// ==================== 12 GAME BARU (SEGERA HADIR) ====================
+class PlaceholderScreen extends StatelessWidget {
+  const PlaceholderScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Segera Hadir')),
+      body: const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.construction, size: 100, color: kAccentColor),
+            SizedBox(height: 20),
+            Text(
+              'Game ini sedang dalam pengembangan.',
+              style: TextStyle(fontSize: 18, color: kTextColor),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Tunggu update selanjutnya ya!',
+              style: TextStyle(fontSize: 14, color: kSubTextColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
