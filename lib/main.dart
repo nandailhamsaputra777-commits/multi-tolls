@@ -198,7 +198,7 @@ class GamesScreen extends StatelessWidget {
       _Tool('Simon Says', Icons.color_lens, const SimonSaysScreen()),
       _Tool('Tebak Bom', Icons.dangerous, const TebakBomScreen()),
       _Tool('Memory', Icons.extension, const MemoryGameScreen()),
-      _Tool('Batu Gunting', Icons.back_hand, const RpsScreen()), 
+      _Tool('Batu Gunting', Icons.back_hand, const RpsScreen()),
       _Tool('Tic Tac Toe', Icons.grid_3x3, const TicTacToeScreen()),
       _Tool('Tebak Warna', Icons.colorize, const ColorGameScreen()),
       _Tool('Tap Cepat', Icons.touch_app, const TapGameScreen()),
@@ -214,7 +214,7 @@ class GamesScreen extends StatelessWidget {
       _Tool('Tenis Meja', Icons.sports_tennis, const PlaceholderScreen()),
       _Tool('Tebak Arah', Icons.explore, const PlaceholderScreen()),
       _Tool('Lampu Lintas', Icons.traffic, const PlaceholderScreen()),
-      _Tool('Susun Balok', Icons.view_module, const PlaceholderScreen()),                                               
+      _Tool('Susun Balok', Icons.view_module, const PlaceholderScreen()),
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Menu Games')),
@@ -552,27 +552,6 @@ class _RpsScreenState extends State<RpsScreen> {
   Widget _buildChoiceButton(int index, String emoji) { return GestureDetector(onTap: () => _play(index), child: Container(width: 80, height: 80, decoration: BoxDecoration(color: kCardColor, shape: BoxShape.circle, border: Border.all(color: kAccentColor, width: 3)), child: Center(child: Text(emoji, style: const TextStyle(fontSize: 40))))); }
 }
 
-class MathQuizScreen extends StatefulWidget {
-  const MathQuizScreen({super.key});
-  @override
-  State<MathQuizScreen> createState() => _MathQuizScreenState();
-}
-class _MathQuizScreenState extends State<MathQuizScreen> {
-  int _num1 = 0; int _num2 = 0; String _operator = '+'; int _correctAnswer = 0; List<int> _options = []; int _score = 0; int _timeLeft = 10; Timer? _timer; bool _isGameOver = false;
-  @override void initState() { super.initState(); _generateQuestion(); _startTimer(); }
-  void _startTimer() { _timer?.cancel(); _timeLeft = 10; _timer = Timer.periodic(const Duration(seconds: 1), (timer) { if (mounted) { setState(() { if (_timeLeft > 0) { _timeLeft--; } else { _gameOver(); } }); } }); }
-  void _generateQuestion() { final rand = Random(); _num1 = rand.nextInt(20) + 1; _num2 = rand.nextInt(20) + 1; final ops = ['+', '-', '×']; _operator = ops[rand.nextInt(ops.length)]; if (_operator == '+') _correctAnswer = _num1 + _num2; else if (_operator == '-') { if (_num1 < _num2) { final temp = _num1; _num1 = _num2; _num2 = temp; } _correctAnswer = _num1 - _num2; } else { _correctAnswer = _num1 * _num2; } _options = [_correctAnswer]; while (_options.length < 4) { final wrong = _correctAnswer + rand.nextInt(10) - 5; if (wrong != _correctAnswer && !_options.contains(wrong) && wrong > 0) { _options.add(wrong); } } _options.shuffle(); setState(() { _timeLeft = 10; }); }
-  void _checkAnswer(int answer) { if (_isGameOver) return; if (answer == _correctAnswer) { setState(() { _score += 10; _generateQuestion(); _startTimer(); }); } else { _gameOver(); } }
-  void _gameOver() { _timer?.cancel(); setState(() { _isGameOver = true; }); }
-  void _restart() { setState(() { _score = 0; _isGameOver = false; _generateQuestion(); _startTimer(); }); }
-  @override void dispose() { _timer?.cancel(); super.dispose(); }
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('Kuis Matematika')), body: _isGameOver ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.emoji_events, size: 100, color: Colors.amber), const SizedBox(height: 20), const Text('WAKTU HABIS!', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.red)), const SizedBox(height: 10), Text('Skor Akhir: $_score', style: const TextStyle(fontSize: 24, color: kTextColor)), const SizedBox(height: 30), ElevatedButton(style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15), backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _restart, child: const Text('MAIN LAGI', style: TextStyle(fontSize: 18)))])) : Padding(padding: const EdgeInsets.all(20), child: Column(children: [Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Skor: $_score', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kTextColor)), Text('Waktu: $_timeLeft s', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _timeLeft <= 3 ? Colors.red : Colors.blue))]), const SizedBox(height: 10), LinearProgressIndicator(value: _timeLeft / 10, backgroundColor: Colors.grey.shade800, color: _timeLeft <= 3 ? Colors.red : Colors.blue, minHeight: 10), const SizedBox(height: 50), Container(padding: const EdgeInsets.all(30), decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.grey.shade800), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: const Offset(0, 5))]), child: Text('$_num1 $_operator $_num2 = ?', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: kTextColor))), const SizedBox(height: 50), Expanded(child: GridView.builder(gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 15, mainAxisSpacing: 15), itemCount: 4, itemBuilder: (context, i) { return ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kCardColor, foregroundColor: kTextColor, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: Colors.grey.shade800)), elevation: 0), onPressed: () => _checkAnswer(_options[i]), child: Text('${_options[i]}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold))); }))]))),
-    );
-  }
-}
-
 class TicTacToeScreen extends StatefulWidget {
   const TicTacToeScreen({super.key});
   @override
@@ -636,58 +615,6 @@ class _SuwitJawaScreenState extends State<SuwitJawaScreen> {
   Widget _buildChoiceButton(int index, String emoji) { return GestureDetector(onTap: () => _play(index), child: Container(width: 80, height: 80, decoration: BoxDecoration(color: kCardColor, shape: BoxShape.circle, border: Border.all(color: Colors.grey, width: 3)), child: Center(child: Text(emoji, style: const TextStyle(fontSize: 40))))); }
 }
 
-class SnakeLadderScreen extends StatefulWidget {
-  const SnakeLadderScreen({super.key});
-  @override
-  State<SnakeLadderScreen> createState() => _SnakeLadderScreenState();
-}
-class _SnakeLadderScreenState extends State<SnakeLadderScreen> {
-  int _player1Pos = 0; int _player2Pos = 0; int _currentPlayer = 1; int _dice = 0; String _msg = 'Lempar dadu untuk mulai!'; bool _isRolling = false;
-  final Map<int, int> _ladders = {2: 23, 8: 34, 20: 77, 32: 68, 41: 79, 74: 88, 82: 100}; final Map<int, int> _snakes = {29: 9, 38: 15, 47: 5, 53: 33, 62: 37, 86: 54, 92: 70, 97: 25};
-  void _rollDice() async { if (_isRolling) return; setState(() { _isRolling = true; _msg = 'Mengocok dadu...'; }); for (int i = 0; i < 10; i++) { await Future.delayed(const Duration(milliseconds: 100)); if (mounted) setState(() => _dice = Random().nextInt(6) + 1); } final roll = _dice; int newPos = _currentPlayer == 1 ? _player1Pos + roll : _player2Pos + roll; String info = 'Pemain $_currentPlayer dapat $roll. '; if (newPos > 100) { info += 'Terlalu jauh!'; } else { if (_ladders.containsKey(newPos)) { info += 'Naik tangga ke ${_ladders[newPos]}! '; newPos = _ladders[newPos]!; } else if (_snakes.containsKey(newPos)) { info += 'Digigit ular turun ke ${_snakes[newPos]}! '; newPos = _snakes[newPos]!; } if (_currentPlayer == 1) { _player1Pos = newPos; } else { _player2Pos = newPos; } info += 'Posisi: $newPos.'; } setState(() { _isRolling = false; _msg = info; if (newPos == 100) { _msg = 'PEMAIN $_currentPlayer MENANG! 🎉'; } else { _currentPlayer = _currentPlayer == 1 ? 2 : 1; } }); }
-  void _reset() { setState(() { _player1Pos = 0; _player2Pos = 0; _currentPlayer = 1; _dice = 0; _msg = 'Lempar dadu untuk mulai!'; }); }
-  @override
-  Widget build(BuildContext context) {
-    bool isWin = _player1Pos == 100 || _player2Pos == 100;
-    return Scaffold(appBar: AppBar(title: const Text('Ular Tangga')), body: Padding(padding: const EdgeInsets.all(16), child: Column(children: [Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [_buildPlayerInfo('Pemain 1', _player1Pos, Colors.white, _currentPlayer == 1), _buildPlayerInfo('Pemain 2', _player2Pos, Colors.grey, _currentPlayer == 2)]), const SizedBox(height: 10), Text(_msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: kTextColor)), const SizedBox(height: 10), Expanded(child: LayoutBuilder(builder: (context, constraints) { final cellSize = constraints.maxWidth / 10; return Stack(children: [Container(decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade800), color: kCardColor), child: GridView.builder(physics: const NeverScrollableScrollPhysics(), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 10), itemCount: 100, itemBuilder: (context, i) { int num = 100 - i; return Container(decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade800), color: i % 2 == 0 ? Colors.grey.shade900 : kCardColor), child: Center(child: Text('$num', style: const TextStyle(fontSize: 10, color: kTextColor)))); })), if (_player1Pos > 0) _buildPlayerMarker(_player1Pos, Colors.white, -5, cellSize), if (_player2Pos > 0) _buildPlayerMarker(_player2Pos, Colors.grey, 5, cellSize)]); })), const SizedBox(height: 16), if (isWin) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _reset, child: const Text('Main Lagi')) else ElevatedButton(onPressed: _isRolling ? null : _rollDice, style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15), backgroundColor: kAccentColor, foregroundColor: Colors.white), child: _isRolling ? const CircularProgressIndicator(color: Colors.white) : const Text('LEMPAR DADU 🎲'))])));
-  }
-  Widget _buildPlayerInfo(String name, int pos, Color color, bool isActive) { return Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isActive ? color.withOpacity(0.2) : Colors.transparent, borderRadius: BorderRadius.circular(10), border: Border.all(color: isActive ? color : Colors.transparent, width: 2)), child: Column(children: [Text(name, style: TextStyle(fontWeight: FontWeight.bold, color: color)), Text('Kotak: $pos', style: const TextStyle(fontSize: 18, color: kTextColor))])); }
-  Widget _buildPlayerMarker(int pos, Color color, double offset, double cellSize) { int row = (100 - pos) ~/ 10; int col = (100 - pos) % 10; if (row % 2 != 0) col = 9 - col; return Positioned(top: row * cellSize + offset, left: col * cellSize + offset, child: Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: Colors.black)))); }
-}
-
-class CardGameScreen extends StatefulWidget {
-  const CardGameScreen({super.key});
-  @override
-  State<CardGameScreen> createState() => _CardGameScreenState();
-}
-class _CardGameScreenState extends State<CardGameScreen> {
-  int _currentCard = 0; int _nextCard = 0; int _score = 0; bool _isGameOver = false; String _msg = 'Tebak: Lebih Tinggi atau Rendah?';
-  @override void initState() { super.initState(); _currentCard = Random().nextInt(13) + 1; }
-  void _guess(bool isHigher) { if (_isGameOver) return; setState(() { _nextCard = Random().nextInt(13) + 1; if (_nextCard == _currentCard) { _msg = 'SERI! Kartu sama.'; } else if ((isHigher && _nextCard > _currentCard) || (!isHigher && _nextCard < _currentCard)) { _score++; _msg = 'BENAR! Skor +1'; _currentCard = _nextCard; } else { _isGameOver = true; _msg = 'SALAH! Game Over.'; } }); }
-  String _cardName(int val) { if (val == 1) return 'A'; if (val == 11) return 'J'; if (val == 12) return 'Q'; if (val == 13) return 'K'; return '$val'; }
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('Kartu Remi')), body: _isGameOver ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Text('GAME OVER', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.red)), Text('Skor Akhir: $_score', style: const TextStyle(fontSize: 24, color: kTextColor)), const SizedBox(height: 20), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: () => setState(() { _score = 0; _isGameOver = false; _currentCard = Random().nextInt(13) + 1; _msg = 'Tebak: Lebih Tinggi atau Rendah?'; }), child: const Text('Main Lagi'))])) : Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Skor: $_score', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: kTextColor)), const SizedBox(height: 20), Text(_msg, style: const TextStyle(fontSize: 18, fontStyle: FontStyle.italic, color: kSubTextColor)), const SizedBox(height: 40), Row(mainAxisAlignment: MainAxisAlignment.center, children: [_buildCard(_cardName(_currentCard)), const SizedBox(width: 20), const Icon(Icons.arrow_forward, size: 40, color: kSubTextColor), const SizedBox(width: 20), _buildCard('?')]), const SizedBox(height: 50), Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade900, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)), onPressed: () => _guess(true), child: const Text('LEBIH TINGGI ⬆️')), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade900, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)), onPressed: () => _guess(false), child: const Text('LEBIH RENDAH ⬇️'))])])));
-  }
-  Widget _buildCard(String text) { return Container(width: 100, height: 140, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: const Offset(0, 5))]), child: Center(child: Text(text, style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: Colors.black)))); }
-}
-
-class WhackAMoleScreen extends StatefulWidget {
-  const WhackAMoleScreen({super.key});
-  @override
-  State<WhackAMoleScreen> createState() => _WhackAMoleScreenState();
-}
-class _WhackAMoleScreenState extends State<WhackAMoleScreen> {
-  List<bool> _moles = List.filled(9, false); int _score = 0; int _timeLeft = 30; Timer? _gameTimer; Timer? _moleTimer; bool _isPlaying = false; bool _isGameOver = false;
-  void _startGame() { setState(() { _score = 0; _timeLeft = 30; _isPlaying = true; _isGameOver = false; _moles = List.filled(9, false); }); _gameTimer = Timer.periodic(const Duration(seconds: 1), (t) { if (mounted) { setState(() { _timeLeft--; if (_timeLeft <= 0) { _isPlaying = false; _isGameOver = true; t.cancel(); _moleTimer?.cancel(); } }); } }); _moleTimer = Timer.periodic(const Duration(milliseconds: 800), (t) { if (mounted && _isPlaying) { setState(() { _moles = List.filled(9, false); int randomIndex = Random().nextInt(9); _moles[randomIndex] = true; }); } }); }
-  void _whack(int index) { if (!_isPlaying || !_moles[index]) return; setState(() { _score += 10; _moles[index] = false; }); }
-  @override void dispose() { _gameTimer?.cancel(); _moleTimer?.cancel(); super.dispose(); }
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('Pukul Tikus')), body: Padding(padding: const EdgeInsets.all(20), child: Column(children: [Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Skor: $_score', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kTextColor)), Text('Waktu: $_timeLeft s', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _timeLeft <= 5 ? Colors.red : kSubTextColor))]), const SizedBox(height: 30), Expanded(child: GridView.builder(physics: const NeverScrollableScrollPhysics(), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10), itemCount: 9, itemBuilder: (context, i) { return GestureDetector(onTap: () => _whack(i), child: Container(decoration: BoxDecoration(color: kCardColor, borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.grey.shade800, width: 3)), child: Center(child: _moles[i] ? const Text('🐭', style: TextStyle(fontSize: 50)) : const SizedBox()))); })), const SizedBox(height: 20), if (!_isPlaying && !_isGameOver) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _startGame, child: const Text('MULAI')), if (_isGameOver) Column(children: [Text('SKOR AKHIR: $_score', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: kTextColor)), const SizedBox(height: 10), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: kAccentColor, foregroundColor: Colors.white), onPressed: _startGame, child: const Text('MAIN LAGI'))])])));
-  }
-}
-// ==================== 12 GAME BARU (SEGERA HADIR) ====================
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({super.key});
   @override
@@ -700,15 +627,9 @@ class PlaceholderScreen extends StatelessWidget {
           children: [
             Icon(Icons.construction, size: 100, color: kAccentColor),
             SizedBox(height: 20),
-            Text(
-              'Game ini sedang dalam pengembangan.',
-              style: TextStyle(fontSize: 18, color: kTextColor),
-            ),
+            Text('Game ini sedang dalam pengembangan.', style: TextStyle(fontSize: 18, color: kTextColor)),
             SizedBox(height: 10),
-            Text(
-              'Tunggu update selanjutnya ya!',
-              style: TextStyle(fontSize: 14, color: kSubTextColor),
-            ),
+            Text('Tunggu update selanjutnya ya!', style: TextStyle(fontSize: 14, color: kSubTextColor)),
           ],
         ),
       ),
